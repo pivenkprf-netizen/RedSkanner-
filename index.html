@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7f1d1d">
+<title>Сканер документов</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; background:#ffffff; color:#1f2937;
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  body { min-height:100dvh; display:flex; flex-direction:column; }
+  header { background:#7f1d1d; color:#fff; padding:12px 18px;
+    display:flex; align-items:center; gap:10px; }
+  header .logo { width:32px; height:32px; border:2px solid #fff; border-radius:8px;
+    display:flex; align-items:center; justify-content:center; font-size:17px; flex:0 0 auto; }
+  header h1 { font-size:18px; margin:0; font-weight:700; letter-spacing:.2px; }
+  header p { margin:1px 0 0; font-size:12.5px; opacity:.85; }
+  main { flex:1; width:100%; max-width:560px; margin:0 auto; padding:16px 16px 22px; }
+  .screen { display:none; }
+  .screen.active { display:block; }
+  .hint { font-size:14px; line-height:1.45; color:#4b5563; margin:0 0 14px; }
+  .hint b { color:#7f1d1d; }
+  button { font:inherit; cursor:pointer; border:none; }
+  .big-btn { display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    min-height:50px; padding:8px 14px; margin:0 0 10px; border-radius:12px;
+    font-size:15px; font-weight:650; line-height:1.25; }
+  .big-btn .ico { font-size:20px; line-height:1; flex:0 0 auto; }
+  .big-btn small { display:block; font-size:12px; font-weight:400; opacity:.85; margin-top:1px; }
+  .big-btn:disabled { opacity:.45; cursor:default; box-shadow:none; }
+  .btn-red { background:#991b1b; color:#fff; box-shadow:0 6px 16px rgba(153,27,27,.25); }
+  .btn-red:active { background:#7f1d1d; }
+  .btn-light { background:#fef2f2; color:#7f1d1d; border:1.5px solid #fecaca; }
+  .btn-light:active { background:#fee2e2; }
+  .btn-ghost { background:#fff; color:#4b5563; border:1.5px solid #e5e7eb; }
+  .row { display:flex; gap:10px; }
+  .row .big-btn { flex:1; justify-content:center; text-align:center; }
+  .steps { display:flex; gap:6px; margin:0 0 14px; }
+  .steps span { flex:1; text-align:center; font-size:12px; color:#9ca3af; padding-top:8px;
+    border-top:3px solid #e5e7eb; }
+  .steps span.on { color:#991b1b; font-weight:700; border-top-color:#991b1b; }
+  /* Камера */
+  #videoWrap { position:relative; border-radius:16px; overflow:hidden; background:#111; margin-bottom:16px; }
+  #video { width:100%; display:block; max-height:62dvh; object-fit:cover; }
+  #shootBtn { width:64px; height:64px; border-radius:50%; background:#991b1b; color:#fff;
+    font-size:26px; display:block; margin:4px auto 12px; border:4px solid #fecaca;
+    box-shadow:0 6px 18px rgba(153,27,27,.35); }
+  /* Обрезка */
+  #cropWrap { position:relative; width:100%; border-radius:14px; overflow:hidden;
+    background:#f3f4f6; touch-action:none; user-select:none; -webkit-user-select:none; margin-bottom:14px; }
+  #cropImg { width:100%; height:100%; display:block; pointer-events:none; }
+  #cropSvg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .handle { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%;
+    background:rgba(153,27,27,.92); border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.35);
+    touch-action:none; z-index:5; }
+  .handle::after { content:""; position:absolute; inset:11px; border-radius:50%; background:#fff; }
+  #loupe { position:absolute; width:132px; height:132px; border-radius:50%; overflow:hidden;
+    border:3px solid #991b1b; box-shadow:0 8px 22px rgba(0,0,0,.35); background:#fff;
+    pointer-events:none; z-index:9; display:none; }
+  #loupe canvas { width:100%; height:100%; display:block; }
+  #loupe .cross { position:absolute; left:50%; top:50%; width:26px; height:26px;
+    transform:translate(-50%,-50%); pointer-events:none; }
+  #loupe .cross::before, #loupe .cross::after { content:""; position:absolute; background:#991b1b; }
+  #loupe .cross::before { left:50%; top:0; width:2px; height:100%; margin-left:-1px; }
+  #loupe .cross::after { top:50%; left:0; height:2px; width:100%; margin-top:-1px; }
+  .status { font-size:14px; line-height:1.4; border-radius:12px; padding:12px 14px; margin:0 0 16px; }
+  .status.ok { background:#fef2f2; color:#7f1d1d; border:1px solid #fecaca; }
+  .status.warn { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+  /* Текущий архив / стопка сессии */
+  .stack-panel { border:1.5px solid #fecaca; background:#fffafa; border-radius:14px;
+    padding:12px; margin:0 0 14px; }
+  .stack-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .stack-title { font-size:15px; font-weight:700; color:#7f1d1d; }
+  .stack-count { font-size:13px; font-weight:700; color:#991b1b; background:#fee2e2;
+    border-radius:999px; padding:2px 10px; white-space:nowrap; }
+  .stack-empty { font-size:13.5px; line-height:1.45; color:#6b7280; margin:2px 0 4px; }
+  .restore-note { font-size:13px; line-height:1.4; color:#7f1d1d; background:#fef2f2;
+    border:1px solid #fecaca; border-radius:9px; padding:7px 10px; margin:0 0 8px; }
+  .stack-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .thumb { position:relative; border:1px solid #e5e7eb; border-radius:9px; overflow:hidden;
+    background:#fff; aspect-ratio:3/4; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .num { position:absolute; left:4px; top:4px; min-width:19px; height:19px; padding:0 4px;
+    border-radius:999px; background:#991b1b; color:#fff; font-size:11.5px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; }
+  .thumb-actions { display:flex; gap:3px; margin-top:4px; }
+  .thumb-actions button { flex:1; height:26px; border-radius:7px; font-size:13px; line-height:1;
+    background:#fef2f2; color:#7f1d1d; border:1px solid #fecaca; padding:0; }
+  .thumb-actions button:disabled { opacity:.35; }
+  .thumb-actions .del { color:#991b1b; font-weight:700; }
+  .limit-note { font-size:13px; line-height:1.4; color:#92400e; background:#fffbeb;
+    border:1px solid #fde68a; border-radius:10px; padding:9px 11px; margin:0 0 12px; }
+  .pages { font-size:14px; color:#4b5563; margin:0 0 12px; }
+  .pages b { color:#991b1b; }
+  footer { text-align:center; font-size:12px; color:#9ca3af; padding:0 16px 18px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">▣</div>
+  <div>
+    <h1>Сканер документов</h1>
+    <p>Стопка до 10 листов → отправить пакетом</p>
+  </div>
+</header>
+
+<main>
+  <!-- Экран 1: старт -->
+  <section id="screenHome" class="screen active">
+    <div class="steps"><span class="on">1. Фото и стопка</span><span>2. Границы</span><span>3. Отправить</span></div>
+    <div class="stack-panel">
+      <div class="stack-head"><span class="stack-title">📚 Текущий архив</span><span class="stack-count" id="homeCount">0 из 10</span></div>
+      <p class="restore-note hidden" id="restoreNote"></p>
+      <div id="homeStack"></div>
+    </div>
+    <p class="limit-note hidden" id="homeLimit">Стопка полная: 10 из 10. Отправьте пакет или удалите страницу, чтобы добавить ещё.</p>
+    <p class="hint">Добавляйте листы по одному камерой или из галереи — <b>до 10 страниц в одной сессии</b>, потом отправите весь пакет разом. Границы листа найдутся сами.</p>
+    <button class="big-btn btn-red" id="btnCamera"><span class="ico">📷</span><span id="btnCameraText">Сфотографировать лист<small>Камера телефона</small></span></button>
+    <button class="big-btn btn-light" id="btnGallery"><span class="ico">🖼️</span><span>Выбрать из галереи<small>Можно несколько сразу — по очереди</small></span></button>
+    <button class="big-btn btn-light hidden" id="btnGoStack"><span class="ico">📤</span><span id="btnGoStackText">Отправить стопку</span></button>
+    <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+  </section>
+
+  <!-- Экран: камера -->
+  <section id="screenCamera" class="screen">
+    <p class="hint">Положите лист на тёмную поверхность и держите телефон ровно над ним.</p>
+    <div id="videoWrap"><video id="video" autoplay playsinline muted></video></div>
+    <button id="shootBtn" title="Снять">●</button>
+    <button class="big-btn btn-ghost" id="btnCamCancel"><span>Отмена</span></button>
+  </section>
+
+  <!-- Экран 2: границы -->
+  <section id="screenCrop" class="screen">
+    <div class="steps"><span>1. Фото и стопка</span><span class="on">2. Границы</span><span>3. Отправить</span></div>
+    <p class="status ok" id="detectStatus">Проверяю границы листа…</p>
+    <div id="cropWrap">
+      <img id="cropImg" alt="Фото документа">
+      <svg id="cropSvg" preserveAspectRatio="none"><polygon id="cropPoly" fill="rgba(153,27,27,.14)" stroke="#991b1b" stroke-width="2.5"/></svg>
+      <div id="loupe"><canvas id="loupeCanvas" width="264" height="264"></canvas><div class="cross"></div></div>
+    </div>
+    <p class="hint">Тяните <b>красные уголки</b> точно по углам листа — при удержании появится увеличительное окно.</p>
+    <button class="big-btn btn-red" id="btnWarp"><span class="ico">✂️</span><span id="btnWarpText">Выровнять и в стопку<small>Сделать ровный скан по углам</small></span></button>
+    <button class="big-btn btn-ghost" id="btnCropBack"><span id="btnCropBackText">← Другое фото</span></button>
+  </section>
+
+  <!-- Экран 3: стопка и отправка пакета -->
+  <section id="screenResult" class="screen">
+    <div class="steps"><span>1. Фото и стопка</span><span>2. Границы</span><span class="on">3. Отправить</span></div>
+    <div class="stack-panel">
+      <div class="stack-head"><span class="stack-title">📚 Текущий архив</span><span class="stack-count" id="resultCount">0 из 10</span></div>
+      <div id="resultStack"></div>
+    </div>
+    <p class="pages" id="pagesInfo"></p>
+    <p class="limit-note hidden" id="resultLimit">Стопка полная: 10 из 10. Отправьте пакет или удалите страницу, чтобы добавить ещё.</p>
+    <button class="big-btn btn-red" id="btnShare"><span class="ico">📤</span><span id="btnShareText">Поделиться всеми<small>Весь пакет: почта, мессенджеры, соцсети</small></span></button>
+    <button class="big-btn btn-light" id="btnPdf"><span class="ico">⬇️</span><span id="btnPdfText">Скачать PDF</span></button>
+    <button class="big-btn btn-light" id="btnAddPage"><span class="ico">➕</span><span>Добавить ещё лист<small>В ту же стопку</small></span></button>
+    <button class="big-btn btn-ghost" id="btnRestart"><span>↺ Очистить стопку</span></button>
+  </section>
+</main>
+<footer>Всё обрабатывается в телефоне, фото никуда не отправляются сами.</footer>
+
+<script>
+"use strict";
+/* ============ Чистые функции: автоопределение и перспектива ============ */
+/*PURE-START*/
+function orderQuad(pts){
+  const c = pts.reduce((a,p)=>[a[0]+p[0]/4, a[1]+p[1]/4],[0,0]);
+  const sorted = pts.slice().sort((a,b)=>Math.atan2(a[1]-c[1],a[0]-c[0])-Math.atan2(b[1]-c[1],b[0]-c[0]));
+  // sorted идёт по кругу; поворачиваем так, чтобы первым был верхний левый
+  let start = 0, best = 1e18;
+  sorted.forEach((p,i)=>{ const s=p[0]+p[1]; if(s<best){best=s;start=i;} });
+  const q = sorted.slice(start).concat(sorted.slice(0,start));
+  // q: TL, затем по кругу. Проверяем направление: вторая точка должна быть TR (x больше)
+  if (q[1][0] < q[3][0]) { const t=q[1]; q[1]=q[3]; q[3]=t; }
+  return q; // TL, TR, BR, BL
+}
+function convexHull(points){
+  const pts = points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  if (pts.length < 3) return pts;
+  const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lower=[], upper=[];
+  for (const p of pts){
+    while (lower.length>=2 && cross(lower[lower.length-2],lower[lower.length-1],p)<=0) lower.pop();
+    lower.push(p);
+  }
+  for (let i=pts.length-1;i>=0;i--){
+    const p=pts[i];
+    while (upper.length>=2 && cross(upper[upper.length-2],upper[upper.length-1],p)<=0) upper.pop();
+    upper.push(p);
+  }
+  lower.pop(); upper.pop();
+  return lower.concat(upper);
+}
+function approxQuad(hull){
+  // Упрощаем выпуклую оболочку до 4 точек: убираем точку с наименьшей потерей площади
+  let pts = hull.slice();
+  const triArea=(a,b,c)=>Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;
+  while (pts.length > 4){
+    let minI=0, minA=Infinity;
+    for (let i=0;i<pts.length;i++){
+      const a=pts[(i-1+pts.length)%pts.length], b=pts[i], c=pts[(i+1)%pts.length];
+      const ar=triArea(a,b,c);
+      if (ar<minA){minA=ar;minI=i;}
+    }
+    pts.splice(minI,1);
+  }
+  return pts.length===4 ? orderQuad(pts) : null;
+}
+function quadArea(q){
+  let s=0;
+  for (let i=0;i<4;i++){ const a=q[i], b=q[(i+1)%4]; s+=a[0]*b[1]-b[0]*a[1]; }
+  return Math.abs(s/2);
+}
+// data: Uint8ClampedArray RGBA, w,h — размеры уменьшенной копии.
+// Возвращает 4 угла в координатах этой копии или null.
+function detectQuad(data,w,h){
+  const gray=new Float32Array(w*h);
+  for (let i=0;i<w*h;i++){
+    gray[i]=0.299*data[i*4]+0.587*data[i*4+1]+0.114*data[i*4+2];
+  }
+  // Порог Оцу: лист обычно заметно светлее фона
+  const hist=new Array(256).fill(0);
+  for (let i=0;i<w*h;i++) hist[Math.min(255,gray[i]|0)]++;
+  let sum=0; for (let i=0;i<256;i++) sum+=i*hist[i];
+  let sumB=0,wB=0,maxVar=0,thr=127;
+  for (let i=0;i<256;i++){
+    wB+=hist[i]; if(!wB) continue;
+    const wF=w*h-wB; if(!wF) break;
+    sumB+=i*hist[i];
+    const mB=sumB/wB, mF=(sum-sumB)/wF;
+    const v=wB*wF*(mB-mF)*(mB-mF);
+    if (v>maxVar){maxVar=v;thr=i;}
+  }
+  const candidates=[];
+  // Кандидат 1: светлая область (лист на тёмном фоне)
+  // Кандидат 2: тёмная область (лист/папка на светлом фоне) — на всякий случай
+  for (const invert of [false,true]){
+    const mask=new Uint8Array(w*h);
+    for (let i=0;i<w*h;i++) mask[i]=(!invert ? gray[i]>=thr+1 : gray[i]<thr+1)?1:0;
+    // Самая большая связная область (BFS по сетке с шагом 2 для скорости)
+    const seen=new Uint8Array(w*h);
+    let best=null;
+    const stack=[];
+    for (let y=0;y<h;y+=2) for (let x=0;x<w;x+=2){
+      const idx=y*w+x;
+      if (!mask[idx]||seen[idx]) continue;
+      const comp=[]; stack.length=0; stack.push(idx); seen[idx]=1;
+      while(stack.length){
+        const cur=stack.pop(); comp.push(cur);
+        const cx=cur%w, cy=(cur/w)|0;
+        const nb=[[cx+2,cy],[cx-2,cy],[cx,cy+2],[cx,cy-2]];
+        for (const [nx,ny] of nb){
+          if (nx<0||ny<0||nx>=w||ny>=h) continue;
+          const ni=ny*w+nx;
+          if (mask[ni]&&!seen[ni]){seen[ni]=1;stack.push(ni);}
+        }
+      }
+      if (!best||comp.length>best.length) best=comp;
+    }
+    if (!best) continue;
+    const frac=best.length*4/(w*h);
+    if (frac<0.12||frac>0.97) continue;
+    const pts=best.map(i=>[i%w,(i/w)|0]);
+    const hull=convexHull(pts);
+    if (hull.length<4) continue;
+    // Углы листа — крайние точки области по четырём диагоналям
+    let tl=pts[0],tr=pts[0],br=pts[0],bl=pts[0];
+    for (const p of pts){
+      if (p[0]+p[1]<tl[0]+tl[1]) tl=p;
+      if (p[0]-p[1]>tr[0]-tr[1]) tr=p;
+      if (p[0]+p[1]>br[0]+br[1]) br=p;
+      if (p[0]-p[1]<bl[0]-bl[1]) bl=p;
+    }
+    const quad=[tl,tr,br,bl];
+    if (!quad) continue;
+    const qa=quadArea(quad)/(w*h);
+    if (qa<0.12||qa>0.98) continue;
+    // Лист не должен прилипать ко всем краям кадра сразу
+    const touch=quad.filter(p=>p[0]<3||p[1]<3||p[0]>w-4||p[1]>h-4).length;
+    candidates.push({quad, score: qa - touch*0.08 - (invert?0.15:0)});
+  }
+  if (!candidates.length) return null;
+  candidates.sort((a,b)=>b.score-a.score);
+  return candidates[0].quad;
+}
+function solveHomography(src,dst){
+  // src,dst: по 4 точки [x,y]. Возвращает матрицу 3x3 (h33=1) src->dst
+  const A=[],b=[];
+  for (let i=0;i<4;i++){
+    const [x,y]=src[i],[u,v]=dst[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]); b.push(u);
+    A.push([0,0,0,x,y,1,-v*x,-v*y]); b.push(v);
+  }
+  const n=8;
+  for (let col=0;col<n;col++){
+    let piv=col;
+    for (let r=col+1;r<n;r++) if (Math.abs(A[r][col])>Math.abs(A[piv][col])) piv=r;
+    if (Math.abs(A[piv][col])<1e-12) return null;
+    [A[col],A[piv]]=[A[piv],A[col]]; [b[col],b[piv]]=[b[piv],b[col]];
+    for (let r=0;r<n;r++){
+      if (r===col) continue;
+      const f=A[r][col]/A[col][col];
+      for (let c=col;c<n;c++) A[r][c]-=f*A[col][c];
+      b[r]-=f*b[col];
+    }
+  }
+  const hvec=b.map((v,i)=>v/A[i][i]);
+  return [hvec[0],hvec[1],hvec[2],hvec[3],hvec[4],hvec[5],hvec[6],hvec[7],1];
+}
+// srcData RGBA sw×sh, quad — углы TL,TR,BR,BL в координатах исходника.
+// Возвращает {data:Uint8ClampedArray,width,height}
+function warpPerspective(srcData,sw,sh,quad,maxSide){
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let outW=Math.round(Math.max(dist(quad[0],quad[1]),dist(quad[3],quad[2])));
+  let outH=Math.round(Math.max(dist(quad[0],quad[3]),dist(quad[1],quad[2])));
+  const cap=maxSide||2000;
+  const k=Math.min(1,cap/Math.max(outW,outH));
+  outW=Math.max(50,Math.round(outW*k)); outH=Math.max(50,Math.round(outH*k));
+  const dst=[[0,0],[outW-1,0],[outW-1,outH-1],[0,outH-1]];
+  const H=solveHomography(dst,quad); // обратное отображение: выход -> исходник
+  if (!H) return null;
+  const out=new Uint8ClampedArray(outW*outH*4);
+  for (let y=0;y<outH;y++){
+    for (let x=0;x<outW;x++){
+      const den=H[6]*x+H[7]*y+H[8];
+      const sx=(H[0]*x+H[1]*y+H[2])/den;
+      const sy=(H[3]*x+H[4]*y+H[5])/den;
+      const oi=(y*outW+x)*4;
+      if (sx<0||sy<0||sx>sw-1||sy>sh-1){ out[oi]=out[oi+1]=out[oi+2]=255; out[oi+3]=255; continue; }
+      const x0=Math.floor(sx), y0=Math.floor(sy);
+      const x1=Math.min(sw-1,x0+1), y1=Math.min(sh-1,y0+1);
+      const fx=sx-x0, fy=sy-y0;
+      for (let c=0;c<3;c++){
+        const p00=srcData[(y0*sw+x0)*4+c], p10=srcData[(y0*sw+x1)*4+c];
+        const p01=srcData[(y1*sw+x0)*4+c], p11=srcData[(y1*sw+x1)*4+c];
+        out[oi+c]=p00*(1-fx)*(1-fy)+p10*fx*(1-fy)+p01*(1-fx)*fy+p11*fx*fy;
+      }
+      out[oi+3]=255;
+    }
+  }
+  return {data:out,width:outW,height:outH};
+}
+// Лёгкое улучшение скана: растянуть уровни к белому фону
+function enhanceScan(data){
+  const hist=new Array(256).fill(0);
+  const n=data.length/4;
+  for (let i=0;i<n;i++) hist[Math.min(255,(0.299*data[i*4]+0.587*data[i*4+1]+0.114*data[i*4+2])|0)]++;
+  let lo=0,hi=255,acc=0;
+  for (let i=0;i<256;i++){acc+=hist[i]; if(acc>n*0.01){lo=i;break;}}
+  acc=0;
+  for (let i=255;i>=0;i--){acc+=hist[i]; if(acc>n*0.05){hi=i;break;}}
+  if (hi-lo<40) return data;
+  const scale=255/(hi-lo);
+  for (let i=0;i<data.length;i+=4){
+    for (let c=0;c<3;c++) data[i+c]=Math.max(0,Math.min(255,(data[i+c]-lo)*scale));
+  }
+  return data;
+}
+/*PURE-END*/
+
+/* ============ Интерфейс ============ */
+const $=id=>document.getElementById(id);
+const screens={home:$("screenHome"),camera:$("screenCamera"),crop:$("screenCrop"),result:$("screenResult")};
+function show(name){ Object.values(screens).forEach(s=>s.classList.remove("active")); screens[name].classList.add("active"); window.scrollTo(0,0); }
+
+const MAX_PAGES=10;        // лимит стопки одной сессии
+let srcCanvas=null;        // исходное фото полным размером
+let corners=null;          // 4 угла в долях 0..1 от ширины/высоты фото
+let pages=[];              // готовые страницы стопки {blob,url,w,h}
+let photoQueue=[];         // файлы из галереи, ждущие обрезки по очереди
+let stream=null;
+
+/* ============ Автосохранение стопки в IndexedDB ============
+   Готовые страницы сохраняются в браузере телефона после каждого изменения,
+   чтобы неотправленные сканы не пропали при закрытии/перезагрузке вкладки
+   или когда Android убьёт вкладку при переключении в мессенджер.
+   Если IndexedDB недоступна (приватный режим и т.п.), сканер работает
+   как раньше — стопка живёт только в памяти открытой сессии. */
+const DB_NAME="scanner-documents", DB_STORE="stack", DB_KEY="current";
+const isDemo=location.hash.indexOf("demo")>=0; // демо-страницы в хранилище не пишем
+let dbPromise=null, saveChain=Promise.resolve();
+function openDb(){
+  if (dbPromise) return dbPromise;
+  dbPromise=new Promise(resolve=>{
+    try{
+      if (!window.indexedDB){ resolve(null); return; }
+      const req=indexedDB.open(DB_NAME,1);
+      req.onupgradeneeded=()=>{ try{ req.result.createObjectStore(DB_STORE); }catch(e){} };
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>resolve(null);
+      req.onblocked=()=>resolve(null);
+    }catch(e){ resolve(null); }
+  });
+  return dbPromise;
+}
+// Сохранить текущую стопку (пустая стопка — удалить сохранённую копию).
+// Записи идут по очереди, чтобы быстрые изменения не перепутали порядок.
+function saveStack(){
+  if (isDemo) return Promise.resolve();
+  const snapshot=pages.map(p=>({blob:p.blob,w:p.w,h:p.h}));
+  saveChain=saveChain.then(async ()=>{
+    try{
+      const db=await openDb();
+      if (!db) return;
+      let record=null;
+      if (snapshot.length){
+        const stored=[];
+        for (const p of snapshot){
+          stored.push({data:await p.blob.arrayBuffer(),
+            type:p.blob.type||"image/jpeg",w:p.w,h:p.h});
+        }
+        record={v:1,savedAt:Date.now(),pages:stored};
+      }
+      await new Promise(resolve=>{
+        try{
+          const tx=db.transaction(DB_STORE,"readwrite");
+          const store=tx.objectStore(DB_STORE);
+          if (record) store.put(record,DB_KEY); else store.delete(DB_KEY);
+          tx.oncomplete=()=>resolve();
+          tx.onerror=()=>resolve();
+          tx.onabort=()=>resolve();
+        }catch(e){ resolve(); }
+      });
+    }catch(e){ /* автосохранение недоступно — работаем как раньше */ }
+  });
+  return saveChain;
+}
+// При открытии страницы вернуть сохранённую стопку, если она есть.
+async function restoreStack(){
+  if (isDemo) return;
+  try{
+    const db=await openDb();
+    if (!db) return;
+    const record=await new Promise(resolve=>{
+      try{
+        const req=db.transaction(DB_STORE,"readonly").objectStore(DB_STORE).get(DB_KEY);
+        req.onsuccess=()=>resolve(req.result||null);
+        req.onerror=()=>resolve(null);
+      }catch(e){ resolve(null); }
+    });
+    const stored=record && Array.isArray(record.pages) ? record.pages : [];
+    const restored=[];
+    for (const p of stored.slice(0,MAX_PAGES)){
+      if (!p || !p.data) continue;
+      const blob=new Blob([p.data],{type:p.type||"image/jpeg"});
+      if (!blob.size) continue;
+      restored.push({blob,url:URL.createObjectURL(blob),w:p.w||0,h:p.h||0});
+    }
+    if (!restored.length) return;
+    const hadNew=pages.length>0; // успели добавить лист до восстановления — он идёт после сохранённых
+    pages=restored.concat(pages).slice(0,MAX_PAGES);
+    renderStacks();
+    const note=$("restoreNote");
+    note.textContent="↩ Восстановлено страниц: "+restored.length;
+    note.classList.remove("hidden");
+    if (hadNew) saveStack();
+  }catch(e){ /* хранилище недоступно — начинаем с пустой стопки */ }
+}
+// Полностью очистить стопку: и на экране, и сохранённую копию.
+function clearStack(){
+  pages.forEach(p=>URL.revokeObjectURL(p.url));
+  pages=[]; photoQueue=[];
+  renderStacks();
+  saveStack();
+}
+
+function stackFull(){ return pages.length>=MAX_PAGES; }
+function renderStackInto(el){
+  if (!pages.length){
+    el.innerHTML='<p class="stack-empty">Пока пусто. Сфотографируйте или выберите первый лист — он появится здесь, и так до 10 страниц.</p>';
+    return;
+  }
+  el.innerHTML='<div class="stack-grid">'+pages.map((p,i)=>
+    '<div><div class="thumb"><img src="'+p.url+'" alt="Страница '+(i+1)+'">'+
+    '<span class="num">'+(i+1)+'</span></div>'+
+    '<div class="thumb-actions">'+
+    '<button data-act="left" data-i="'+i+'" '+(i===0?"disabled":"")+' title="Раньше">←</button>'+
+    '<button data-act="right" data-i="'+i+'" '+(i===pages.length-1?"disabled":"")+' title="Позже">→</button>'+
+    '<button class="del" data-act="del" data-i="'+i+'" title="Удалить страницу">✕</button>'+
+    '</div></div>').join("")+'</div>';
+}
+function renderStacks(){
+  renderStackInto($("homeStack"));
+  renderStackInto($("resultStack"));
+  const label=pages.length+" из "+MAX_PAGES;
+  $("homeCount").textContent=label;
+  $("resultCount").textContent=label;
+  $("homeLimit").classList.toggle("hidden",!stackFull());
+  $("resultLimit").classList.toggle("hidden",!stackFull());
+  $("btnCamera").disabled=stackFull();
+  $("btnGallery").disabled=stackFull();
+  $("btnAddPage").disabled=stackFull();
+  $("btnCameraText").innerHTML=(pages.length?"Сфотографировать ещё лист":"Сфотографировать лист")+"<small>Камера телефона</small>";
+  $("btnGoStack").classList.toggle("hidden",!pages.length);
+  $("btnGoStackText").textContent="Отправить стопку ("+pages.length+")";
+  $("btnShareText").innerHTML="Поделиться всеми ("+pages.length+")<small>Весь пакет: почта, мессенджеры, соцсети</small>";
+  $("btnPdfText").textContent="Скачать PDF ("+pages.length+" стр.)";
+  $("pagesInfo").innerHTML=pages.length
+    ? "В стопке <b>"+pages.length+" из "+MAX_PAGES+"</b>. Стрелками под миниатюрой можно менять порядок, ✕ удаляет страницу."
+    : "";
+  if (!pages.length) $("restoreNote").classList.add("hidden");
+}
+function stackAction(ev){
+  const btn=ev.target.closest("button[data-act]");
+  if (!btn || btn.disabled) return;
+  const i=+btn.dataset.i, act=btn.dataset.act;
+  if (act==="del"){
+    URL.revokeObjectURL(pages[i].url);
+    pages.splice(i,1);
+  }else if (act==="left" && i>0){
+    [pages[i-1],pages[i]]=[pages[i],pages[i-1]];
+  }else if (act==="right" && i<pages.length-1){
+    [pages[i+1],pages[i]]=[pages[i],pages[i+1]];
+  }
+  renderStacks();
+  saveStack(); // удаление/перестановка сразу попадают в сохранённую копию
+  if (!pages.length && screens.result.classList.contains("active")) show("home");
+}
+$("homeStack").addEventListener("click",stackAction);
+$("resultStack").addEventListener("click",stackAction);
+$("btnGoStack").addEventListener("click",()=>{ renderStacks(); show("result"); });
+
+function stopCamera(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
+
+$("btnCamera").addEventListener("click", async ()=>{
+  if (stackFull()){ alert("Стопка полная: 10 из 10. Отправьте пакет или удалите страницу."); return; }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1920}},audio:false});
+    $("video").srcObject=stream;
+    show("camera");
+  }catch(e){
+    alert("Не удалось открыть камеру. Разрешите доступ к камере или выберите фото из галереи.");
+  }
+});
+$("btnCamCancel").addEventListener("click",()=>{ stopCamera(); show(pages.length?"result":"home"); });
+$("shootBtn").addEventListener("click",()=>{
+  const v=$("video");
+  if(!v.videoWidth) return;
+  const c=document.createElement("canvas");
+  c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext("2d").drawImage(v,0,0);
+  stopCamera();
+  loadSource(c);
+});
+$("btnGallery").addEventListener("click",()=>{
+  if (stackFull()){ alert("Стопка полная: 10 из 10. Отправьте пакет или удалите страницу."); return; }
+  $("fileInput").click();
+});
+async function fileToCanvas(f){
+  let bmp=null;
+  if (window.createImageBitmap){
+    try{ bmp=await createImageBitmap(f,{imageOrientation:"from-image"}); }
+    catch(_){ bmp=await createImageBitmap(f); }
+  }
+  const c=document.createElement("canvas");
+  if (bmp){ c.width=bmp.width; c.height=bmp.height; c.getContext("2d").drawImage(bmp,0,0); }
+  else{
+    const url=URL.createObjectURL(f);
+    const img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+    c.width=img.naturalWidth; c.height=img.naturalHeight;
+    c.getContext("2d").drawImage(img,0,0);
+    URL.revokeObjectURL(url);
+  }
+  return c;
+}
+async function processQueue(){
+  while (photoQueue.length && !stackFull()){
+    const f=photoQueue.shift();
+    try{
+      loadSource(await fileToCanvas(f));
+      return;
+    }catch(err){
+      alert("Не удалось открыть одно из фото, пропускаю его.");
+    }
+  }
+  renderStacks();
+  show(pages.length?"result":"home");
+}
+$("fileInput").addEventListener("change",async e=>{
+  const files=Array.from(e.target.files||[]); e.target.value="";
+  if(!files.length) return;
+  const capacity=MAX_PAGES-pages.length-photoQueue.length;
+  if (capacity<=0){ alert("Стопка полная: 10 из 10. Отправьте пакет или удалите страницу."); return; }
+  if (files.length>capacity){
+    alert("В стопку поместится ещё "+capacity+" стр. (лимит 10). Беру первые "+capacity+", остальные не добавляю.");
+  }
+  photoQueue.push.apply(photoQueue,files.slice(0,capacity));
+  processQueue();
+});
+
+function loadSource(canvas){
+  // Ограничиваем размер для скорости, качества для скана хватает
+  const maxSide=2600;
+  if (Math.max(canvas.width,canvas.height)>maxSide){
+    const k=maxSide/Math.max(canvas.width,canvas.height);
+    const c=document.createElement("canvas");
+    c.width=Math.round(canvas.width*k); c.height=Math.round(canvas.height*k);
+    c.getContext("2d").drawImage(canvas,0,0,c.width,c.height);
+    canvas=c;
+  }
+  srcCanvas=canvas;
+  // Автоопределение границ на уменьшенной копии
+  const dw=420, dh=Math.max(1,Math.round(dw*canvas.height/canvas.width));
+  const dc=document.createElement("canvas"); dc.width=dw; dc.height=dh;
+  const dctx=dc.getContext("2d"); dctx.drawImage(canvas,0,0,dw,dh);
+  let quad=null;
+  try{ quad=detectQuad(dctx.getImageData(0,0,dw,dh).data,dw,dh); }catch(e){ quad=null; }
+  const st=$("detectStatus");
+  if (quad){
+    corners=quad.map(p=>[p[0]/dw,p[1]/dh]);
+    st.className="status ok";
+    st.textContent="✓ Границы листа найдены автоматически. Проверьте уголки и при необходимости подправьте пальцем.";
+  }else{
+    corners=[[0.08,0.08],[0.92,0.08],[0.92,0.92],[0.08,0.92]];
+    st.className="status warn";
+    st.textContent="Границы сами не нашлись (сложный фон). Подвиньте красные уголки точно по углам листа вручную.";
+  }
+  const queueNote=photoQueue.length
+    ? " Это страница "+(pages.length+1)+", после неё в очереди ещё "+photoQueue.length+"."
+    : " Это будет страница "+(pages.length+1)+" из "+MAX_PAGES+".";
+  st.textContent+=queueNote;
+  $("btnWarpText").innerHTML=(photoQueue.length?"Выровнять и следующий лист":"Выровнять и в стопку")+
+    "<small>Страница "+(pages.length+1)+" из "+MAX_PAGES+"</small>";
+  $("btnCropBackText").textContent=photoQueue.length?"← Пропустить это фото":"← Другое фото";
+  $("cropImg").src=canvas.toDataURL("image/jpeg",0.85);
+  const wrap=$("cropWrap");
+  wrap.style.aspectRatio=canvas.width+" / "+canvas.height;
+  buildHandles();
+  show("crop");
+  requestAnimationFrame(drawOverlay);
+}
+
+const wrap=$("cropWrap");
+let handles=[];
+function buildHandles(){
+  handles.forEach(h=>h.remove()); handles=[];
+  corners.forEach((c,i)=>{
+    const el=document.createElement("div");
+    el.className="handle"; el.dataset.i=i;
+    wrap.appendChild(el); handles.push(el);
+    el.addEventListener("pointerdown",ev=>startDrag(ev,i));
+  });
+}
+function drawOverlay(){
+  const r=wrap.getBoundingClientRect();
+  const pts=corners.map(c=>[c[0]*r.width,c[1]*r.height]);
+  const svg=$("cropSvg");
+  svg.setAttribute("viewBox","0 0 "+r.width+" "+r.height);
+  $("cropPoly").setAttribute("points",pts.map(p=>p[0]+","+p[1]).join(" "));
+  handles.forEach((el,i)=>{ el.style.left=pts[i][0]+"px"; el.style.top=pts[i][1]+"px"; });
+}
+window.addEventListener("resize",()=>{ if(screens.crop.classList.contains("active")) drawOverlay(); });
+
+let dragIdx=-1;
+function startDrag(ev,i){
+  ev.preventDefault();
+  dragIdx=i;
+  handles[i].setPointerCapture(ev.pointerId);
+  moveDrag(ev);
+  const move=e=>{ if(dragIdx===i) moveDrag(e); };
+  const up=()=>{
+    dragIdx=-1; $("loupe").style.display="none";
+    handles[i].removeEventListener("pointermove",move);
+    handles[i].removeEventListener("pointerup",up);
+    handles[i].removeEventListener("pointercancel",up);
+  };
+  handles[i].addEventListener("pointermove",move);
+  handles[i].addEventListener("pointerup",up);
+  handles[i].addEventListener("pointercancel",up);
+}
+function moveDrag(ev){
+  const r=wrap.getBoundingClientRect();
+  let x=(ev.clientX-r.left)/r.width, y=(ev.clientY-r.top)/r.height;
+  x=Math.max(0,Math.min(1,x)); y=Math.max(0,Math.min(1,y));
+  corners[dragIdx]=[x,y];
+  drawOverlay();
+  showLoupe(x,y,r);
+}
+function showLoupe(nx,ny,wrapRect){
+  const loupe=$("loupe"), lc=$("loupeCanvas"), ctx=lc.getContext("2d");
+  const zoom=2.6;                       // во сколько раз увеличиваем
+  const view=lc.width/zoom;             // сколько пикселей исходника видно в лупе (по ширине канваса лупы)
+  const scaleX=srcCanvas.width/wrapRect.width;
+  const srcView=view*scaleX/ (lc.width/132); // пересчёт под реальный размер лупы на экране
+  const cx=nx*srcCanvas.width, cy=ny*srcCanvas.height;
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,lc.width,lc.height);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(srcCanvas, cx-srcView/2, cy-srcView/2, srcView, srcView, 0,0,lc.width,lc.height);
+  // Лупа над пальцем; у верхнего края — под пальцем
+  const px=nx*wrapRect.width, py=ny*wrapRect.height;
+  let lx=Math.max(4,Math.min(wrapRect.width-136,px-66));
+  let ly=py-150;
+  if (ly<4) ly=py+36;
+  loupe.style.left=lx+"px"; loupe.style.top=ly+"px"; loupe.style.display="block";
+}
+
+$("btnCropBack").addEventListener("click",()=>{
+  if (photoQueue.length){ processQueue(); }
+  else{ renderStacks(); show(pages.length?"result":"home"); }
+});
+$("btnWarp").addEventListener("click",()=>{
+  const ctx=srcCanvas.getContext("2d");
+  const img=ctx.getImageData(0,0,srcCanvas.width,srcCanvas.height);
+  const quad=corners.map(c=>[c[0]*srcCanvas.width,c[1]*srcCanvas.height]);
+  const res=warpPerspective(img.data,srcCanvas.width,srcCanvas.height,quad,2000);
+  if(!res){ alert("Не получилось выровнять. Проверьте, что уголки стоят по углам листа и не перекрещиваются."); return; }
+  enhanceScan(res.data);
+  const out=document.createElement("canvas");
+  out.width=res.width; out.height=res.height;
+  out.getContext("2d").putImageData(new ImageData(res.data,res.width,res.height),0,0);
+  out.toBlob(blob=>{
+    if (!stackFull()) pages.push({blob,url:URL.createObjectURL(blob),w:res.width,h:res.height});
+    renderStacks();
+    saveStack(); // новая страница сразу сохраняется в браузере телефона
+    if (photoQueue.length && !stackFull()) processQueue();
+    else showResult();
+  },"image/jpeg",0.9);
+});
+
+function showResult(){
+  renderStacks();
+  show("result");
+}
+function stamp(){
+  const d=new Date(),p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes());
+}
+function download(blob,name){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+// "shared" — отправка завершилась успешно; "aborted" — пользователь отменил;
+// "failed" — браузер/приложение пакет не приняли, нужен запасной путь.
+async function shareFiles(files){
+  if (navigator.canShare && navigator.canShare({files})){
+    try{ await navigator.share({files,title:"Сканы документов ("+files.length+")"}); return "shared"; }
+    catch(e){ if(e && e.name==="AbortError") return "aborted"; }
+  }
+  return "failed";
+}
+$("btnShare").addEventListener("click",async ()=>{
+  if (!pages.length) return;
+  const base="skan-"+stamp();
+  const files=pages.map((p,i)=>new File([p.blob],
+    base+"-"+String(i+1).padStart(2,"0")+".jpg",{type:"image/jpeg"}));
+  // Сначала весь пакет файлами одним разом
+  const first=await shareFiles(files);
+  if (first==="shared"){ clearStack(); show("home"); return; } // пакет ушёл — стопка и её копия очищаются
+  if (first==="aborted") return; // отмена пользователем — стопку не трогаем
+  // Браузер не умеет делиться несколькими файлами — один PDF из всей стопки
+  const pdf=await buildPdf();
+  const second=await shareFiles([new File([pdf],base+".pdf",{type:"application/pdf"})]);
+  if (second==="shared"){ clearStack(); show("home"); return; }
+  if (second==="aborted") return;
+  download(pdf,base+".pdf");
+  alert("Это приложение не приняло пакет файлов, поэтому скачал всю стопку одним PDF — его можно отправить вручную.");
+});
+$("btnPdf").addEventListener("click",async ()=>{
+  if (!pages.length) return;
+  download(await buildPdf(),"skan-"+stamp()+".pdf");
+});
+$("btnAddPage").addEventListener("click",()=>{
+  if (stackFull()){ alert("Стопка полная: 10 из 10. Отправьте пакет или удалите страницу."); return; }
+  renderStacks(); show("home");
+});
+$("btnRestart").addEventListener("click",()=>{
+  if (pages.length && !confirm("Очистить стопку ("+pages.length+" стр.)? Сканы пропадут.")) return;
+  clearStack(); // очищается и сохранённая в браузере копия
+  show("home");
+});
+
+/* Простой PDF из JPEG-страниц без библиотек */
+async function buildPdf(){
+  const enc=new TextEncoder();
+  const chunks=[]; let offset=0; const offsets=[];
+  const push=b=>{ const u=typeof b==="string"?enc.encode(b):b; chunks.push(u); offset+=u.length; };
+  const obj=(num,body)=>{ offsets[num]=offset; push(num+" 0 obj\n"); push(body); push("\nendobj\n"); };
+  push("%PDF-1.4\n");
+  const n=pages.length;
+  const pageObj=i=>3+i*2, imgObj=i=>4+i*2;
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+pages.map((_,i)=>pageObj(i)+" 0 R").join(" ")+"] /Count "+n+" >>");
+  for (let i=0;i<n;i++){
+    const p=pages[i];
+    const pw=595, ph=Math.round(595*p.h/p.w);
+    obj(pageObj(i),"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+
+      "] /Resources << /XObject << /Im"+i+" "+imgObj(i)+" 0 R >> >> /Contents "+(3+n*2+i)+" 0 R >>");
+    const bytes=new Uint8Array(await p.blob.arrayBuffer());
+    offsets[imgObj(i)]=offset;
+    push(imgObj(i)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+p.w+" /Height "+p.h+
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+    push(bytes); push("\nendstream\nendobj\n");
+  }
+  for (let i=0;i<n;i++){
+    const p=pages[i];
+    const pw=595, ph=Math.round(595*p.h/p.w);
+    const content="q "+pw+" 0 0 "+ph+" 0 0 cm /Im"+i+" Do Q";
+    obj(3+n*2+i,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+  }
+  const total=3+n*3;
+  const xrefPos=offset;
+  push("xref\n0 "+total+"\n0000000000 65535 f \n");
+  for (let i=1;i<total;i++) push(String(offsets[i]).padStart(10,"0")+" 00000 n \n");
+  push("trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF");
+  return new Blob(chunks,{type:"application/pdf"});
+}
+
+renderStacks();
+restoreStack(); // вернуть неотправленную стопку из IndexedDB, если она сохранена
+
+/* Демо стопки: index.html#demo-stack — несколько готовых страниц в текущем архиве */
+if (location.hash.indexOf("demo-stack")>=0){
+  const titles=["ДОГОВОР","СЧЁТ","АКТ","НАКЛАДНАЯ"];
+  let made=0;
+  titles.forEach((t,idx)=>{
+    const c=document.createElement("canvas"); c.width=640; c.height=880;
+    const x=c.getContext("2d");
+    x.fillStyle="#ffffff"; x.fillRect(0,0,640,880);
+    x.fillStyle="#991b1b"; x.font="bold 34px Arial"; x.fillText(t,60,90);
+    x.fillStyle="#6b7280"; x.font="20px Arial"; x.fillText("Страница "+(idx+1)+" из стопки",60,130);
+    x.fillStyle="#374151";
+    for(let i=0;i<15;i++) x.fillRect(60,180+i*42,520-(i%3)*80,13);
+    c.toBlob(blob=>{
+      pages.push({blob,url:URL.createObjectURL(blob),w:640,h:880});
+      if (++made===titles.length) showResult();
+    },"image/jpeg",0.9);
+  });
+}
+/* Демо-режим для предпросмотра: index.html#demo — синтетический лист на экране границ с лупой */
+else if (location.hash.indexOf("demo")>=0){
+  const c=document.createElement("canvas"); c.width=900; c.height=1200;
+  const x=c.getContext("2d");
+  x.fillStyle="#5b4636"; x.fillRect(0,0,900,1200);
+  x.fillStyle="#6d5540"; for(let i=0;i<40;i++) x.fillRect(0,i*30,900,2);
+  x.save(); x.translate(450,600); x.rotate(-0.10);
+  x.fillStyle="#ffffff"; x.shadowColor="rgba(0,0,0,.4)"; x.shadowBlur=24;
+  x.fillRect(-320,-440,640,880); x.shadowBlur=0;
+  x.fillStyle="#991b1b"; x.font="bold 34px Arial"; x.fillText("ДОКУМЕНТ",-270,-370);
+  x.fillStyle="#374151";
+  for(let i=0;i<16;i++){ x.fillRect(-270,-320+i*42, 540-(i%3)*70, 13); }
+  x.restore();
+  loadSource(c);
+  setTimeout(()=>{
+    const r=wrap.getBoundingClientRect();
+    if (corners) showLoupe(corners[0][0],corners[0][1],r);
+  },350);
+}
+</script>
+</body>
+</html>
