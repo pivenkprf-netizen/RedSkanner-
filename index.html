@@ -4,7 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#7f1d1d">
-<title>Сканер документов</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20fill%3D%27%23ffffff%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%2792%27%20width%3D%27212%27%20height%3D%27328%27%20rx%3D%2718%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%237f1d1d%27%20stroke-width%3D%2715%27%2F%3E%3Cg%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M182%20157h150%27%20stroke%3D%27%23991b1b%27%20stroke-width%3D%2715%27%2F%3E%3Cpath%20d%3D%27M182%20199h112M182%20241h150M182%20325h112M182%20367h150%27%20stroke%3D%27%239ca3af%27%20stroke-width%3D%2715%27%2F%3E%3Cpath%20d%3D%27M118%20278h276%27%20stroke%3D%27%23dc2626%27%20stroke-width%3D%2714%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23991b1b%27%20stroke-width%3D%2728%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M92%20158V96q0-32%2032-32h60%27%2F%3E%3Cpath%20d%3D%27M328%2064h60q32%200%2032%2032v62%27%2F%3E%3Cpath%20d%3D%27M420%20354v62q0%2032-32%2032h-60%27%2F%3E%3Cpath%20d%3D%27M184%20448h-60q-32%200-32-32v-62%27%2F%3E%3C%2Fg%3E%3Crect%20x%3D%27252%27%20y%3D%27356%27%20width%3D%27226%27%20height%3D%2792%27%20rx%3D%2726%27%20fill%3D%27%23991b1b%27%2F%3E%3Ctext%20x%3D%27365%27%20y%3D%27419%27%20text-anchor%3D%27middle%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2742%27%20font-weight%3D%27700%27%20fill%3D%27%23ffffff%27%3EPDF%C2%B7JPG%3C%2Ftext%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22RedSkanner%22%2C%20%22short_name%22%3A%20%22RedSkanner%22%2C%20%22lang%22%3A%20%22ru%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22scope%22%3A%20%22.%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23ffffff%22%2C%20%22theme_color%22%3A%20%22%237f1d1d%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAAAYFBMVEX%2F%2F%2F%2F9%2F%2F%2F%2F%2Fv7%2B%2Fv7%2F%2Ff3%2B%2Ff39%2Ff7%2B%2FPz8%2Bvr47u%2Fw39%2FZxsmqqbOaoa66lZmuZWW%2BSEiXOTncJSWXIyOdHx%2BaHR2ZHByZGxuZGRmXFxeCICCAHh59GhqUEBB4EBCMCwsosgEkAAAKOklEQVR42u1d0WKrKBClWCrCXdErGE1D%2FP%2B%2FXEATjREFQ9J0l%2FOUWgUOwzAj4AwAERERERERERERERERLoDJItI08S9LPYUWS4PPajxKsf2%2FyJMCTO3%2FU8xg8MZjUyEm2R1IRiglqke9CgQgU09li%2BWZDsFpMBIIo77xOSv5IqTkLPNhAAHOK%2FXUAipesZwYWSc4DdJ%2BoHtLNV7Irm0WIUTTlQQiD4EWXaueWkQru6ZkOdWSgDBA%2ByljZdvJthFc1Is4HGreMeBMIAV5x%2FVTyxD8oEjIqmA0RP%2Fnqqy25kKoGlcgJHVlkICsatZLUyREK2XH8IP6rPtKd%2FxhE7zLAXYtlEqxXaIioeX6kB5AmFWtQ11PIWDk2hL3kWmpijtWpYZQ6jqECG%2Fq0N2yCAxY5ygAWeDEvV9Yxx27pQCPKAEExVTYelQuQ8iGussaJVnZ2cuaqFzdVhlIdrdfTRejrIXQk5sFsqA%2BY1UNImYvS0%2FYO0bmlrZJqc2LBRT46ZrqVGory5jMJogSYG1whpKai4FfMdg%2BDFbGBSaUXQyFkOyBaQhdVUDIsneLLNjhednL0v9lQ8V1W2a71Rgqi9leOwLdG8UkxQFw9zKhXCV8FX39gCVQbtDQ%2FuWhGMRXNAVBu%2FIJme%2BuaKICS%2F2QaCc1ABZeJiay55I9QOBibxZGIkxAfjwHwZHhOQMER%2B0rHhhCzFoKTBE7n45BcDqX2WxWGoWv%2Bg7v1eLpJDSfzJSbej5%2BB8LxzBL0FALMRgABcvoOh%2BN5Zm%2BfTgD3AjidH2%2F86WRE8GICyp9UBE5HSh4GLRWD06yVLxhCmsC5DGEFTFf8FAH0MDD6UQIBrDCIBCKBSCASiAQigUjg%2F04gTXd4QSl6GwJ7122SNyGQAMoK5gu9gZS8BQG9iLMPekH4VQRKfLNheEuASS780e8fLRNIp2uLAVYl7kqZEtC38dof%2FZLVMoGVqv1muGGDScjidgXzVgJ51%2BxBl69KwFL1rh0y3s0WKG%2BVGLOK%2B6PKE6sSr1TtqQSd3vLhXTFbmp4bsqVDDxvoz0RYCKxU7TVPo4zJTsquILPFyxkBtFPCdgL2qj13CPRBA73jn4A1AraDRKuAaxKwV%2B3JIBlt5it9oZWqvSvAaXq%2FgfQCAraqw%2BAlBJ6JSODNCLgqWvK2EnDbUF1i8A4EkoT%2BccOCUXoDAl%2BA%2FOOK%2B6Mnb0AgAX%2BcCVBF91cTIO9JwHkI%2FcHvqcSAuOkwzd5Sif8ThszNkiXva8iiLxQJRAK%2FnECyB1ECAQlkO87ZZO9DALt7c7ee0cebvA%2FQf%2FZBO9e%2FzJ2eiUA9GyUQQgLZTgFk7yEBYD4r3IEMfLzJLJT8ejuQfO1BEi1xJPDLCHymnxekn6ra46n8fBj4cyAwlp6mz2n%2FbQ%2Bx83cQCXyYkk7lx9P7HwIyPepdyKpqSxIAbF4SpeAJ4%2BkT5H9fhgLD8O0nf18ICkLrQQroKwnkwQnAV0sAhR9D9JUCgM%2BYhdLpWY3ipO1A9jBI1luU6WmRJxm1z6fagS97VeFkMCKFfb%2FBh4HhYInh53gx%2BkKRQCQQCUQCv2xVwmtLIEogNIHfvlP%2F689K%2FAdOq%2Fzy80I%2B%2BwNveWILJF%2BODH7kzJwOQoM2p1GnQ4vZF%2FjwUeLlqr2naVMU3DBkjqV5GTJL1d6LEXmek7uVsjtDttMOr51et1Tt1fw0yXnXdS3Ds9e8p1tie9V%2Bheddo%2BOOdQyh1xKwV%2B011VDZh0xb%2FwjoCQRWqvbAGF9IyCJ55GvW1VhWPYFsfnWs2hrLalsCTh%2FCbZezPgb6daG7q2PVziUtTPaOBLa6hqzFsipPx%2BN3dXd1CFFVt9d%2F6RCq6T4Cmx9Er9mvD8q4Nayfnmh0Hc3d1Wu8wuu%2FZMX8Fn2dP8ddP37PWtmIlS%2F6hmBgi1dv%2FiUa2XpptCOBjeP3payFW2zO7RCq%2FOAVQdWRwKo7%2FYfJUM3vKfjMqiEI5G0dsP2KwaFxD6%2FsTICsDSBxCAqfMLzu39TbX%2Bp5E7b9XiFUH44rAd2jA7vDI4SqOwHL8fvJp%2F39Z%2FR1Hzr2%2BvPyhxhpmt%2F1zT3qmv602D%2BE6sMSuBKo2z6MgbFZl5%2FicP1DystIa9Tvye21ab4Olasv%2FxgB5YmwQqOSqhGF%2BV1KVXYj%2Bj%2BKYtCVhqsLoq36q6Vs60Y1v9RxKMqmrX%2BKgK6z94ny9nAg5mdGVeENz4Zbe9dHMUUg0%2BEO%2Bnty3nJZ0r69tI%2Fg%2BUMEECY6rijIJScIZ6bduaz7PxSuBDJEuCzUVapD%2FNJWBwrVgU2VJ9dPyT8mgbxrc4RIqySAi6rIUaq89YqArORVVQmjviauqSYAdLSQIktRqcN%2F0EopRDU4qD9HQLZlquPeKwJqcHc5hLQzBBou6sbo8w0BLgmARQmSrJImFP4zdABt7AFbJFC2ppGk4QSk%2BuQ7bQ8ip7m4lQBOQcWMMeFGp18uATSRQDrqgCYgtLoSzoe1OiIPggAyEkCDDlxkZ3TmWlgoAqcjWV%2BKw7M6h1lokAA0EsAmVk%2FTzAj0s1ClPB8lgaYkZCrOxwlcAqYey3VUzWXYwlzN8MYOGB2QHVVjw%2BhA1enRf6iNBRiHkLEDjfqpdcDMrGElQE3I3dMGvq%2FGU1U%2FWGI9C5Um2PwwCzW9nzBTYnN7Xbf9LNQxmIYkMIyh7WC6FwIQqtHfOzcEpvrrdACZtgMwu7y%2BT6dRNUO15nYx2AGtQEEJJCgrz99bAZlHAmAMwm0ssbJrRW%2BJcTm%2Bv%2BtATJqAGfjX2EwmoYsiUfgaspvA2fPF1wRk7LQZE%2Fskhscvk6BC7%2BZU2hdSA%2F%2FqBvU35gmi8lCpG5prGg7jC2nnydcO3ETvvwtdblIIbEUCG1qt3ctrP%2FeO5uiNNmP%2FM2KWtLi%2BfeJgtxP31W8IrYZwd3k1nbwP1BOP%2F%2BZ9YGypnjOzXM9I08vD60Ht%2Fz4wDd%2FfsRQvbKGkq8Bp7pgs5DJQlcxkwMQoEE1DuK81GFlWnv1eKWudMUls3uS%2BPGfyAA06IPrsTtbhliyLcDLFuDAQm4tIal51P5eMJz3YKIekyG3f81jykbknnPFYVvFa2SJiTONS6xRVFljykSWJcyok5zWJMvNJepdMF6Z0iioLbPnI9ETWBGSgJlivBeoxYuD2muVyuhWlRq3kYZZHVQd6JRyamTKH9aZlBrTUCc3mKdhch8zkITWEC89z%2BXCay2jn9JwCnLOqvYVz%2B6cPVSzHvht%2BJvmc0wCw2xeT1O8m4wDJnQZmrQNiUnp9KgP%2BIfkgwkwNgIPYnKBXlizhnZ3blqsQ3AyZG9uDdgRtU0%2FkyjPUPtdqaruNfGTwNufAunlQFenEW9ruqCEzPrZvxx6CPiVlwZUVaCyhT3fmI1surVYVHS55HR%2BN82f0AF22SguxbMb25iNbLq0tGB0ya4aK8wfR8HEdWXYk9uYjs7oluttw6AStyOZzjnOND4M1hXlCdtmRxKLfvzMfmY9rHhERERERERERERERMce%2FgEo2SA0VTFYAAAAASUVORK5CYII%3D%22%2C%20%22sizes%22%3A%20%22192x192%22%2C%20%22type%22%3A%20%22image%2Fpng%22%2C%20%22purpose%22%3A%20%22any%22%7D%2C%20%7B%22src%22%3A%20%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAMAAADDpiTIAAAAYFBMVEX%2F%2F%2F%2F%2F%2F%2F76%2F%2F%2F%2F%2Fv7%2B%2Fv7%2B%2FPz9%2B%2Fz7%2Bfr58%2FPf2NusqbKcprKco6%2Bbo6%2FQjo6YnqqoMzOkJyfjJibcJibFJiaUICB%2FHh6XHR1%2FHR13HR2YHBzYFBSZGxuZGRmMGRmJCwv%2Fo%2BRAAAAZvUlEQVR42u2d4bajqBKFvYOgJjnGTK%2BE04ws3%2F8tL6gxaoyJioBm7x%2BzejrpiPBZVRQFBgEEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEfSqihfZsWjRis1X9AmPEkzu5t2e%2ByLc9wGzZD8Raus%2FddxwlrfbMF6PfYkJI%2FcAk6Xxl%2FKKUpqrPqevb0Xdyb898xbVJI3t%2F8Fn9AKdZsURSqyguquOY08efBkkmm%2FbM1yVNKhPCIkp2PvjlA1MUgi%2BQ0OJcFtfEpQ2gAcn0nYi6PfMlC1matMqPRDvzB3errx58NfhSPy%2Bc5ybEpUiZs0dGP%2F6FmTsRPC9NmoIgiYP9%2BAPStvrp5aKtd64fmNyQhCgyV15Ajb8seG7uVpQh0O6EZ21%2FsGUKaD0yd6uvH3xubOzvj07hyAsQRjOD499AoE1B2x8EW50j1tOjltUXhge%2F6rNcJiF1YgCMj39DQcsfxIH7qc7M%2FtHzoxWs%2FlMcoJyAgx6iJFln%2FLv%2B4KIcQhyQLY5%2FnBXVg89XG%2Fs7AS6cwGoG4MkfFBd1f%2BHGxp8FyVWKNR%2F8jgmwP3nWEaCFe6tMQZHRkG7s%2BU%2FUs5%2FbkZDXyLqRjIK0sHWDGnG6KTdAQ4vjX4aBtn0AoVFmxQI0BMQbmgyQMOb2xl93T2o7F0ACdYv2AMiv9m9xkQNIbY6%2FIwAuNgEQQiabmQ2qAKCw2DdfAUAV6W5mBmAxPvoWAETOt5IOsN43XwFALoqUMhiA4Wngxf7DwYj9u9zGVFBPkL4BANuY51sJA0kQXa17AMK%2Bw9FFG0kC5mLvBsCJp8s2US4WfcEcoDQBJLZr6YTk0QaCAMs5Ul0VlsVOHgxl6nJhMxeUbyIIsJ0j5e6ei9IJiN2bOq%2BDI8HlNSGOHgvC4qywmPN2Euz6HBuJXK%2BUO8yP6U0h0lBZsL%2FR7loJkmV19GUtvSwuKXXqFqt9ITJfeitiNwB85gHuFW%2FLdNEbgxz3iK581EWvC%2FVZ1eQWgoD3ALRrXpdJF8w6r5LQxXpxsvBOPqyb3kIQMB4CDFW9L%2FM3XmS%2Blqu9c0Js2geMAiB6%2B14WyptNM2TJWQfNeQfN3qktrweVK0Hidft3tvPNZL81ELzOo20gFUSC6HUaSKgYpkwWUwz%2BYG65MgXR6yDK%2F%2FWgsZUg7cF2u%2FvdHARR%2BNqJ%2Br8eNLYStI08htdRlPfrQaMrQdvIZHo9kfY%2BCBhdCeKbKm1HH34dvbCiX%2B6%2FEEcZAICsFMGGZINaaSblMQCjCwGz57Ah22jkMHPOO5pL8TsIWCMEqPow3qJKCKYf7DCaTfU7CBgPAebkscu1tjTNbhvUtcp7T1%2BwYpsNAoy3nOnV9ltR%2FP3doori96orFkIAMNN26Xqbv39%2Fb9vVb3FL2VTPN%2BpJ%2FQaAjAIwMXoJaXD4%2Fas6ccPSCGTxRAI2C4DZhpOQZerp%2F924bre%2Ft2Qi%2BmYfpI0CQBjLitvmx18j8Ps7cf7zxpV%2BBwAsUOP%2FuwtNJgAAVMfM7GT8FQFFNumlMABAnzP3%2B7sbADQBU0wAACjPYd3P%2BGsCpmxgAwDKAfzd0%2Fj%2F3v5OMQEAgEbZvgBQBEyIA78eAPVDt14EsMEkYM8HTEiEfj0AugNuvYTaJmd%2F7f%2B5Trt%2FANDpvWKTywCdW7gxAPBhB5BeCKA6L91eNUCS%2Fd5mJoO%2BHoBeCHCrdxRtTNHTTTAAMAcA9edYv1l3UwpJRDt%2BDAAsAmCD5cS9QAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOBrAPD6LaEAYG0AvOoGRgGAXQB0h3v1llAGAGwCQAOaZvzii7I06b8fEgCsCYB%2BpWQhPVIhUtZ9VTQAWBEA%2FYb1gguPxEX%2FtUAAYD0ACI2zlz3kSIIXCaUAYAQAagyAsQ5yR0DvDgFAT%2FLj8%2FLfAaDfJ%2FD6Og4J6NzhfAD0%2FRVibwBMaPhbAIKYewhA7w4XADB2fwDgnaXZBQAXAAAAAMAIAF7GAADAEgABI17OAvLYzCxgswCMDYzRPAANklz4ZgK4zJipPICZfnSzBG4DgOpCXhEguORRp5Xr5AH8BmDEdvEJr059DwBhcVbInPsjKa%2B994MvAMBQP%2FpkApa8OnhoMUj9b3KRhT8S2ZCVmgmAoX50YQJIfB1Ed1Lo8mFBSJyk%2FigO%2BnnOJQCY6UcXehGeqQAppsQsANQ7%2F2cOADP96M4JiKd29wIkIxaA0Ih5IzLYE7MBMNKPbp6DMjzjvQC5HyAZAcBzLQPARD86s4S6WOPedKGwLbJpAwgAzPSjwzggk%2FdJmpTFJaXTHDYAMNOPDglQTefVJO1y0QEyCQDA9Ph9aT86JCBsJmllwfTEdgMAM%2F3o2Ag8EtszEooAwEA%2FOg4Gq0kamdFsAGCmHzcrAPDlAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8OQChndaEIQDwEQA9LJENzSUNAKwKQBiEyeF0XF%2BHJJlHAABYE4AwSA7n848NnU%2FJLC8AAFYEIAzi8%2Fl4sqLj6XyYYwMAwJoARAdb468ROM%2BxAQBgPQCUA7A4%2FqfTzxEWwC8A2OF8sqmfGYEgAFjRBUTHH5vjr3wAAAAAAAAAAABfADgAAMwCLMaApwizAM8AsDoJOB%2BQB%2FAtE2jTBJyPc0YOAKwIQJkK%2FLGxFnQ8%2FZyPCVLBvgGglBx%2FzjZ0OkSz7gIArAxAwBIrmlsQAABWBiD0%2FC4AwNoWIAhpuLpoCAC8BQAWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAjQPg1caA592jAGBdAKydFDr3PFEAsCoA1k4KnX2eKABYEwCLJ4XOPU8UAKwIgM2TQueeJwoA1gTA6kmh884TBQDrAWD7jKBZ54kCgBUBsH1S6JzzRAHAii7A8jmBsw6TAwAAAAAAAACwDgAHAIBZgHcxYPc8UQCwKgAeTgJ654kCgFUzgf6ZgP55ogBg1bUAayeFzj5PFACsCUBg76TQueeJAoCVAbB1Uujc80QBwMoA4KTQb7cAVk4KnX%2BeKABYHQBYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMCrISYEAEzqk12Jlv95LUbjaweAa6z%2BbmuKaB8A9VevVfbJVyCgbzKO49Hv%2FHP729btn03eaVq0b0JZgFGVfUK%2F4fGnafrnz590VJeu0k0qk%2B17kNn4t3WfJAHZ%2F%2Fgn%2F%2F6n7vXPf6P6t6v%2FNqk%2F3Zt4c8u6T%2F6kdOeRgBr%2FP%2BX4Q4P6L923DSA0%2FhfjP0pAsmsTQIMU4%2F9GdMc2gNAIALxTsuOpAAliDPD7KAAAAAAAAAD2GQQSxADvFO95IqjTANC4Adj3ggDmge8U7T4TBAJGJ4F7XxRWt5e8Wwj4zrUA%2FQ%2FSOPiGFeEoebuQ9oWrgUrfsR78CePfWA%2Fwad%2FsgQAyXkvzlRVBWl9TE%2FY%2BX4SiUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGB%2FAIR2WhOGAMBHAPSwRDY0lzQAsCoAYRAmh9NxfR2SZB4BAGBNAMIgOZzPPzZ0PiWzvAAAWBGAMIjP5%2BPJio6n82GODQAAawIQHWyNv0bgPMcGAID1AFAOwOL4n04%2FR1gAvwBgh%2FPJpn5mBIIAYEUXEB1%2FbI6%2F8gEAAAAAAAAAAHwB4AAAMAuwGAOeIswCPAPA6iTgfEAewLdMoE0TcD7OGTkAsCIAZSrwx8Za0PH0cz4mSAX7BoBScvw529DpEM26CwCwMgABS6xobkEAAFgZgNDzuwAAa1uAIKTh6qIhAPAWAFgAz8dRCwAsBmB2PzoVrUNnxggAWADAkn50Ofy6tbGWbjsBADMBWNaPLp14kKQZr174Nv1daADATD86e%2FxpkGSyKKRWUVxU0xkAmA7A4n50Nf4ByYpCcFGKc1lck2nsAgAz%2Fehq%2FJOs4Dx%2FiEuRsinvxAMAZvrR1fjLot1sJSGKbMrNAwAz%2Fegk%2FGM067dbtZwXU6wXADDTj24MwEC7VctzmYQUANjtRyfz%2F2So3cp%2FKeMFAJjdfvTHAJQt%2F9x4AQAz%2FegmAhT5i4Zn0acR7NcDYKgf7StS9zwMbi7kNQoAgNV%2BtD8FoFH2ilwdvnxqu74dAFP9aB%2BAIOavGq5s1%2Bcd8O0AGOpHFwBc9gAAMaKI9AFQf%2FWhxvtx8HcAgKlMFjPWG08W4OObeNOPQ7%2FDPIgNNw8AqRoYG1IfgAn%2FdLQfB%2F9FCYFjBjYOQFV9kdYL8AbEZbsD5JSffdWLr38nTRPnVSNjAAh5ib2eBmovGqvBL%2BoFeBPqjdzsf%2FnJ76hmZyUD9GsAMLox4H9BkOjRl5zXK%2FDL9dQH8%2F%2Fp%2B99RzZaF1FUj7gJCqwAYPin0nzgrRz%2FfsIRm4JK4MwI2ATB9UuhZtXzTo99UjRRZ7IoAiwAYPSn0fDxmUu5h%2BOtksatcoT0AzJ4Uejxlkot8L%2BJSJoGT1KlFAEyeFHo8v068btQGKDfgYj5oDQCjB4To8ef5riR00iXaMwAmTwpV%2Fn9n419OFF3EAfZcgMFzAvc4%2Frq7XawabxGA43lf%2Fr9VOWQ%2FDNggALsLAJ3WDVgEwNRJocdsp%2BOv1wysV5BvbxawVwfgqILcJgAwAB8khGzHgTYzgUZMwH4jgDoKoGynAJg5KfR0TPc4BXx0eUbtZoTt1gOYOCl0zx5A97llH2C5IMTASaFi1wDoAmK2XwAMFASlxZ7HX%2FsAy%2FX0lmsCF54UGoUvN2DtBYAL3TUAC1tLo2znFsD2NrKNATC2AQvp4K8A4AIAAAAAAAAAAAB0q2nG9mh8sIFj0laP3ucf%2F7Oc1xr5EgCY09qnXVrd3SK9D%2FWOHDH%2BA6O7vfofv7n6fWS53gtWSX2Jv6hpBgAzWiuvvR2euerjxxh3Pr6W49DfUiCmbPdsvvzR1etxVX8psiytlGVCfwcAmGmtkL3d10mi%2Bri4j3H34yRJDupTUbS2Fej025AGlx0eX07kB1evnUS5DbQp%2BiWx%2Bs5lEAEAMAuA56%2FG6T1lNPQxS%2FQYiceYDrb1FQD1lxsAxq5erfLLNCn%2FnjKl%2Bp1G6jsDvw8AZgFAaPvolZAyqju4GoPOx2FIafmp%2Blg8bEQ2dIILfQVA%2BWVKGgDGrq6%2FUWR6%2BMujIJrf1t8ZOlgQAMyzAPTxgJXDW54cUq0bPD5%2BnMxDdNlFcq8uV2PK6tZ%2BBED5ZdqyACNXr4p99YsEym8E9TcVDIQCANMAdFYdKamceP9jSmsGgrgmoAXARy7gBQCDV1f2P6vfGkH016I4juovwAIYB6CKse%2FbLFlwKDoA6BAt0n%2Bsn1htA0QHAPZREPgCgMGr5%2FJSr%2B7Q8mUy2eWiJwPaJ8ACGAcgq2bZWfXmaFI9hK0RElXv35vG6uNdW2P6fhr4GoCXV2fV%2BMdp3rxMhmeqFQDAOADyqhNtRcbC6uvaD7dHKC97P6tPbSOsctTtMX2bCBoBYODqKgAkpcsJ9dtEdIpIKCiETkZkmAWsYAHKqO9eXM36AOi5v%2B591cnlqKhIvmcB5Puk8YgFeL66kIdyPMMw7j7vmgGBRNAqADSd%2BARAPQTlVmxaxWtZ%2BY1mTJt0PW%2FlajtAvAOge%2FV7hRd9PktaCAkAVgJAjgOg76x%2BSknaBaBoSfaT%2Fx8C0Lr6tSaNBPGH1cwAwIALEK9cQPMQ3rtZjaJQVv8xpmlL2Z2ATu7%2FrQtoX%2F36uM693XzIxgAAS0HgA4AsCEl5cNHlAUBPTSbxUB8j258yfBAEdlAsrcmgjQEAZqeB8fA0sBWGyax8hwMJIvWcPwAIWaOINQBUefzg8A6A56vn9akfTQgg%2BaCNAQBWEkEPAO63RgKd7x20APRhARKd7KfknQV4vjqXPKljgNo%2F6Os%2B2RgAYCkV%2FB6AVxaA6gF%2FZwEGrj4AQKJ%2BuXeFXQJwjULvFoM6LiBuXMDbGOBDAJ6v3gIgbSyANiddG7NDANQfkyBiphWxcQBeLQcPWIBqF241PRufBXzsAp6v3pz7xFoAPDuZnQBw7QCg10DX0Ecu4KkgZGgaSKsELe8AMBCjfxwEDlxdtHIConYB91dF7AuAMqXSAkA7gXQNcZm%2FBuBVSdiABUiqgSGHcp4wlgn8eBo4cPV2vuGRVODVFGRnAHRft6MJKNaQzEcASKt6zWunLHMAADVXr%2Bqy7qmi7pj29WEiaODqXGaVww%2FJ%2FeJ6OWqPAKj%2B%2BO0A8HtbRfkYANVyX68w%2BwkAwXWNFm1nCsYB%2BDgV%2FHx1KRJC76nAKiQRXO4RABKwa4%2BAVTQOgOTPy3jdVJ1y%2BPI%2B%2FsHAcvDbjSBjmcDnqzfjqUc75%2BJeVbg%2FAAJGez7ABQCD72%2Fvpuokz9KortEJ75mCcQAmLQc%2F92FpAtR%2FUlmUu1L2aQGeJoIeAlBGkYeE1jVh5DE5Ww2AXOgBrcKAIMmussoW0x0C8BwGegdAE6%2BUN0Vbyd71AHjUhJVFgYcyW7zHaaA2cnH29%2BYzANW2jKYoWNnk3AYA%2Bgv0Ad6DQ7ovAHRedX0nYMACEEJpnasbjuveAUCb%2BrEPAKgIqIvRw4pBnYPUTdgZAOomk9%2B1CRgGoF5geQUAe2SlawNQ5uoeqZ4s0l%2BJ2GcAkB4AY1cvt4VXW4OovrhOFdPqZcexJ8vBfASAiSdW6WTAynHAYDvrXO0rC5D0WllvzeStMa0%2F%2BgCAexZZR%2FXi%2FdXrvaHX1tbQCsByd6IHBSGj525NPrGK6eLn2826BWiWb8TYx%2Fe92Zl%2BYWcnVXTft52%2BAUAILop2OeHbq9%2B3h%2BrtwWmSNLniiyy8qApuFSsNN2bie4xoEGZ%2F%2F%2BqUnT0A1FTrnicWox8%2FjmcQ3XI80RRqjY9%2FuakjrZO79457c%2FU7OboYrHqJNJfll7kXRaGjAGjfOPXt5kxvuPpb2EwFPwotX4Hc1dArgt%2F8Qj3%2BXG8sqip%2BQtIETx%2F92%2FItsXnrjBJPqoLfAMBn1PUQvQfuutJaUPHeSa95flMcjy7mv48g375m2joA5dTH1DTgkWeJ4yS1tRxs8wCvx8bSeJ1jy60DoCbvrw%2FfnNuaFV964PCYOH2Sd137w4a39m4SABplYwDMPLycqN9llkrCrAJAqgNG4pXG38Gbw6LRIOASO3ml8Yy0lS0X0GSR8p0AsEIQsF8Ahg8B2zYAJKAX6c2kxGcA8nIaz8v5vMh3BEC8GQCa9JsrAl4fBGpILmzuWKeKYnoqyFXWwobezeINAMDtAzCeCoqIRwC0tlnvU9zBEze6IpyXa13eWIFqL9%2BuAfDr%2FdHlKYdV%2BpMxH0yBLj3d9YsjuYNp12hkpaISnt2r2DQEywQf8M4DMOpZZCX0EqiupW6thCy4FiPwAX55gPFUUBX58vJkk8slTeOFKg0OfIBfmdfR9aDWgrk%2BY%2FGyUPqYzkXvxdPbkHdrAhylXUbXg7r1UFwulEIojRfdpN7DLXYbAcRO5lvR5%2BkVsVAKoeK67N2Yuhpzl05AWH91%2BIdBgGnOpUjZAtAJjfkuCXCXdx9dD1qD9CJbcqc0TOQOwwDtABhxBIDdRTbBi0W2TocBXOxv%2FKmzpXfbi2w6wxwuIIAFWSHEzsbfVQDgZJFNH9W64G4JZY9XPu0i%2FmsOLfmWQouFTqCMW%2FeTENJREXE4%2FhNOM%2Fdm2TPSm9AE38njL1LqcvwdVNoIeY2WhTwqYkpFwTcfDOrMiH7NkNulVuvpNZEvjnlo%2BdYvvcluq%2FFglRcrLimZugVzDQIy22Hg8qwHK1%2FEphiQ%2Fe1%2Fr2T%2F8R5T8%2Fowt%2BbfjQ8wkvYqN6El5V5rH3cWSj7emks1%2BgHzoNKGEMuLbIbynuUmtM83InLL95iNtqYqsGB%2BlNuV2bUtJr7JlI2IVie7ZW7vreUNfJHlKMDkyseHGxEt7ywsz4ofbZdP9dZ6xyvNiquw1jsOal%2BsBjpcusztziIgpPZSK24AsJfxFmVunwWbEg1oKgpZHqJiwQMQ691jJeOtJ%2FdclMmdjY2%2FtgFBkvHyGKV8XQgcVT%2BubQKqojndgTq5Q4Ptiem972l6udTZlbUocFX9uOJktymb1RX0iRfJnbmplWpinZX7oOUqEOh3KjupftQvhTF%2FP73Ced%2Fmd5NnA9VBpkF5nuZlDX%2FAJY8cFb9U73Q3bvW7W2cYo5sd%2FsfEuoIgbvsDU7ZSXhNCXeEdmzveo231E592UBrqKxqxrj9Qhm5%2BQfh9FVCvfjo8d0afYiiLZlloQYV7db5o2%2BrvaPAfpqDtD7QlmK38vgB2cVz8UK8i39uzYJOLeFj9iO5u7Af8gZojzt8UVi3YXfTGoMB18YOe7d7bs2Cb234f%2FJf%2BYMG20KRZAHMeIOt3BjbtWbLRlXzH4D8gMHGzXsyPjLgg9kVj%2F3AHs1Ut2HnzwDTtcXfYBQRBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBELQt%2FR%2BSaL%2F%2F4G%2Bk5AAAAABJRU5ErkJggg%3D%3D%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image%2Fpng%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RedSkanner">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>RedSkanner</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin:0; padding:0; background:#ffffff; color:#1f2937;
@@ -12,8 +19,9 @@
   body { min-height:100dvh; display:flex; flex-direction:column; }
   header { background:#7f1d1d; color:#fff; padding:12px 18px;
     display:flex; align-items:center; gap:10px; }
-  header .logo { width:32px; height:32px; border:2px solid #fff; border-radius:8px;
-    display:flex; align-items:center; justify-content:center; font-size:17px; flex:0 0 auto; }
+  header .logo { width:42px; height:42px; border-radius:10px; overflow:hidden;
+    background:#fff; flex:0 0 auto; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  header .logo svg { width:100%; height:100%; display:block; }
   header h1 { font-size:18px; margin:0; font-weight:700; letter-spacing:.2px; }
   header p { margin:1px 0 0; font-size:12.5px; opacity:.85; }
   main { flex:1; width:100%; max-width:560px; margin:0 auto; padding:16px 16px 22px; }
@@ -94,13 +102,21 @@
   .pages b { color:#991b1b; }
   footer { text-align:center; font-size:12px; color:#9ca3af; padding:0 16px 18px; }
   .hidden { display:none !important; }
+  /* Выбор формата отправки: PDF или JPEG */
+  .format-overlay { position:fixed; inset:0; z-index:50; background:rgba(31,41,55,.48);
+    display:flex; align-items:flex-end; justify-content:center; padding:16px; }
+  .format-sheet { width:100%; max-width:520px; background:#fff; border-radius:18px;
+    padding:18px 16px 8px; box-shadow:0 18px 44px rgba(0,0,0,.28); }
+  .format-sheet h2 { font-size:18px; margin:0 0 6px; color:#7f1d1d; }
+  .format-sheet p { font-size:14px; line-height:1.45; color:#4b5563; margin:0 0 14px; }
+  .format-sheet .big-btn { justify-content:center; text-align:center; }
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">▣</div>
+  <div class="logo" aria-hidden="true"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='#ffffff'/><rect x='150' y='92' width='212' height='328' rx='18' fill='#ffffff' stroke='#7f1d1d' stroke-width='15'/><g stroke-linecap='round'><path d='M182 157h150' stroke='#991b1b' stroke-width='15'/><path d='M182 199h112M182 241h150M182 325h112M182 367h150' stroke='#9ca3af' stroke-width='15'/><path d='M118 278h276' stroke='#dc2626' stroke-width='14'/></g><g fill='none' stroke='#991b1b' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'><path d='M92 158V96q0-32 32-32h60'/><path d='M328 64h60q32 0 32 32v62'/><path d='M420 354v62q0 32-32 32h-60'/><path d='M184 448h-60q-32 0-32-32v-62'/></g><rect x='252' y='356' width='226' height='92' rx='26' fill='#991b1b'/><text x='365' y='419' text-anchor='middle' font-family='Arial,sans-serif' font-size='42' font-weight='700' fill='#ffffff'>PDF·JPG</text></svg></div>
   <div>
-    <h1>Сканер документов</h1>
+    <h1>RedSkanner</h1>
     <p>Стопка до 10 листов → отправить пакетом</p>
   </div>
 </header>
@@ -153,13 +169,24 @@
     </div>
     <p class="pages" id="pagesInfo"></p>
     <p class="limit-note hidden" id="resultLimit">Стопка полная: 10 из 10. Отправьте пакет или удалите страницу, чтобы добавить ещё.</p>
-    <button class="big-btn btn-red" id="btnShare"><span class="ico">📤</span><span id="btnShareText">Поделиться всеми<small>Весь пакет: почта, мессенджеры, соцсети</small></span></button>
+    <button class="big-btn btn-red" id="btnShare"><span class="ico">📤</span><span id="btnShareText">Поделиться всеми<small>Сначала выберите формат: PDF или JPEG</small></span></button>
     <button class="big-btn btn-light" id="btnPdf"><span class="ico">⬇️</span><span id="btnPdfText">Скачать PDF</span></button>
     <button class="big-btn btn-light" id="btnAddPage"><span class="ico">➕</span><span>Добавить ещё лист<small>В ту же стопку</small></span></button>
     <button class="big-btn btn-ghost" id="btnRestart"><span>↺ Очистить стопку</span></button>
   </section>
 </main>
 <footer>Всё обрабатывается в телефоне, фото никуда не отправляются сами.</footer>
+
+<!-- Окно выбора формата перед отправкой -->
+<div class="format-overlay hidden" id="formatOverlay" role="dialog" aria-modal="true" aria-labelledby="formatTitle">
+  <div class="format-sheet">
+    <h2 id="formatTitle">Что отправить?</h2>
+    <p id="formatHint">Выберите формат пакета.</p>
+    <button class="big-btn btn-red" id="btnFormatPdf"><span class="ico">📄</span><span>Отправить PDF<small id="formatPdfHint">Один файл со всеми страницами</small></span></button>
+    <button class="big-btn btn-light" id="btnFormatJpeg"><span class="ico">🖼️</span><span>Отправить JPEG<small id="formatJpegHint">Картинки отдельными файлами</small></span></button>
+    <button class="big-btn btn-ghost" id="btnFormatCancel"><span>Отмена</span></button>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -495,7 +522,7 @@ function renderStacks(){
   $("btnCameraText").innerHTML=(pages.length?"Сфотографировать ещё лист":"Сфотографировать лист")+"<small>Камера телефона</small>";
   $("btnGoStack").classList.toggle("hidden",!pages.length);
   $("btnGoStackText").textContent="Отправить стопку ("+pages.length+")";
-  $("btnShareText").innerHTML="Поделиться всеми ("+pages.length+")<small>Весь пакет: почта, мессенджеры, соцсети</small>";
+  $("btnShareText").innerHTML="Поделиться всеми ("+pages.length+")<small>Сначала выберите формат: PDF или JPEG</small>";
   $("btnPdfText").textContent="Скачать PDF ("+pages.length+" стр.)";
   $("pagesInfo").innerHTML=pages.length
     ? "В стопке <b>"+pages.length+" из "+MAX_PAGES+"</b>. Стрелками под миниатюрой можно менять порядок, ✕ удаляет страницу."
@@ -743,22 +770,62 @@ async function shareFiles(files){
   }
   return "failed";
 }
-$("btnShare").addEventListener("click",async ()=>{
+/* Выбор формата перед отправкой: PDF одним файлом или JPEG картинками.
+   PDF — полноценный выбор, а не запасной путь. */
+function pluralPages(n){
+  if (n===1) return "1 страница";
+  if (n>=2 && n<=4) return n+" страницы";
+  return n+" страниц";
+}
+function openFormatChooser(){
+  if (!pages.length) return;
+  const n=pages.length;
+  $("formatHint").textContent = n===1
+    ? "В стопке 1 страница. Как её отправить?"
+    : "В стопке "+pluralPages(n)+". Как отправить пакет?";
+  $("formatPdfHint").textContent = n===1
+    ? "Один PDF-файл, 1 страница"
+    : "Один PDF-файл, все "+pluralPages(n);
+  $("formatJpegHint").textContent = n===1
+    ? "Одна картинка JPEG"
+    : pluralPages(n)+" отдельными картинками JPEG";
+  $("formatOverlay").classList.remove("hidden");
+}
+function closeFormatChooser(){
+  $("formatOverlay").classList.add("hidden");
+}
+async function shareInFormat(format){
+  closeFormatChooser();
   if (!pages.length) return;
   const base="skan-"+stamp();
-  const files=pages.map((p,i)=>new File([p.blob],
-    base+"-"+String(i+1).padStart(2,"0")+".jpg",{type:"image/jpeg"}));
-  // Сначала весь пакет файлами одним разом
-  const first=await shareFiles(files);
-  if (first==="shared"){ clearStack(); show("home"); return; } // пакет ушёл — стопка и её копия очищаются
-  if (first==="aborted") return; // отмена пользователем — стопку не трогаем
-  // Браузер не умеет делиться несколькими файлами — один PDF из всей стопки
-  const pdf=await buildPdf();
-  const second=await shareFiles([new File([pdf],base+".pdf",{type:"application/pdf"})]);
-  if (second==="shared"){ clearStack(); show("home"); return; }
-  if (second==="aborted") return;
-  download(pdf,base+".pdf");
-  alert("Это приложение не приняло пакет файлов, поэтому скачал всю стопку одним PDF — его можно отправить вручную.");
+  let files;
+  if (format==="pdf"){
+    const pdf=await buildPdf();
+    files=[new File([pdf],base+".pdf",{type:"application/pdf"})];
+  } else {
+    files=pages.map((p,i)=>new File([p.blob],
+      base+"-"+String(i+1).padStart(2,"0")+".jpg",{type:"image/jpeg"}));
+  }
+  const result=await shareFiles(files);
+  if (result==="shared"){ clearStack(); show("home"); return; } // пакет ушёл — стопка и её копия очищаются
+  if (result==="aborted") return; // отмена пользователем — стопку не трогаем
+  // Приложение/браузер не приняли выбранный формат: стопку не очищаем.
+  if (format==="pdf"){
+    download(files[0],base+".pdf");
+    alert("Это приложение не приняло PDF, поэтому скачал его в телефон — файл можно отправить вручную. Стопка осталась на месте.");
+  } else {
+    alert("Это приложение не приняло пакет картинок JPEG. Попробуйте «Отправить PDF» — вся стопка уйдёт одним файлом. Стопка осталась на месте.");
+  }
+}
+$("btnShare").addEventListener("click",openFormatChooser);
+$("btnFormatPdf").addEventListener("click",()=>shareInFormat("pdf"));
+$("btnFormatJpeg").addEventListener("click",()=>shareInFormat("jpeg"));
+$("btnFormatCancel").addEventListener("click",closeFormatChooser);
+$("formatOverlay").addEventListener("click",e=>{
+  if (e.target===$("formatOverlay")) closeFormatChooser(); // тап мимо окна — отмена, стопку не трогаем
+});
+document.addEventListener("keydown",e=>{
+  if (e.key==="Escape") closeFormatChooser();
 });
 $("btnPdf").addEventListener("click",async ()=>{
   if (!pages.length) return;
@@ -814,7 +881,7 @@ renderStacks();
 restoreStack(); // вернуть неотправленную стопку из IndexedDB, если она сохранена
 
 /* Демо стопки: index.html#demo-stack — несколько готовых страниц в текущем архиве */
-if (location.hash.indexOf("demo-stack")>=0){
+if (location.hash.indexOf("demo-stack")>=0 || location.hash.indexOf("demo-format")>=0){
   const titles=["ДОГОВОР","СЧЁТ","АКТ","НАКЛАДНАЯ"];
   let made=0;
   titles.forEach((t,idx)=>{
@@ -827,7 +894,10 @@ if (location.hash.indexOf("demo-stack")>=0){
     for(let i=0;i<15;i++) x.fillRect(60,180+i*42,520-(i%3)*80,13);
     c.toBlob(blob=>{
       pages.push({blob,url:URL.createObjectURL(blob),w:640,h:880});
-      if (++made===titles.length) showResult();
+      if (++made===titles.length){
+        showResult();
+        if (location.hash.indexOf("demo-format")>=0) openFormatChooser();
+      }
     },"image/jpeg",0.9);
   });
 }
